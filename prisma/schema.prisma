@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  users     User[]
+  leads     Lead[]
+  contacts  Contact[]
+  accounts  Account[]
+  deals     Deal[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  firstName      String?
+  lastName       String?
+  role           String       @default("MEMBER")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Lead {
+  id             String       @id @default(cuid())
+  firstName      String
+  lastName       String
+  email          String
+  company        String?
+  status         String       @default("NEW") // NEW, CONTACTED, QUALIFIED, LOST
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Account {
+  id             String       @id @default(cuid())
+  name           String
+  website        String?
+  industry       String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  
+  contacts       Contact[]
+  deals          Deal[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Contact {
+  id             String       @id @default(cuid())
+  firstName      String
+  lastName       String
+  email          String
+  phone          String?
+  accountId      String?
+  account        Account?     @relation(fields: [accountId], references: [id])
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Deal {
+  id             String       @id @default(cuid())
+  name           String
+  value          Float?
+  stage          String       @default("PROSPECTING") // PROSPECTING, NEGOTIATION, CLOSED_WON, CLOSED_LOST
+  accountId      String
+  account        Account      @relation(fields: [accountId], references: [id])
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
